@@ -1,0 +1,9 @@
+Command:
+python3.11 -c "from EmotionDetection.emotion_detection import emotion_detector; print(callable(emotion_detector))"
+
+Output:
+True
+
+The function imports successfully. The external IBM lab hostname did not
+resolve on June 24, 2026, so live response validation was replaced by the
+deterministic simulated-Watson tests recorded in later evidence.

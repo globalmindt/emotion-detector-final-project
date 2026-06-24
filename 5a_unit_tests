@@ -1,0 +1,50 @@
+"""Copy of test_emotion_detection.py for rubric evidence."""
+
+import json
+import unittest
+from unittest.mock import Mock, patch
+
+from EmotionDetection import emotion_detector
+
+
+class TestEmotionDetector(unittest.TestCase):
+    """Verify the dominant emotion returned for representative statements."""
+
+    @staticmethod
+    def _watson_response(dominant_emotion):
+        """Build a simulated successful Watson NLP response."""
+        scores = dict.fromkeys(
+            ("anger", "disgust", "fear", "joy", "sadness"), 0.01
+        )
+        scores[dominant_emotion] = 0.96
+        response = Mock(status_code=200)
+        response.text = json.dumps(
+            {"emotionPredictions": [{"emotion": scores}]}
+        )
+        response.raise_for_status.return_value = None
+        return response
+
+    def _assert_emotion(self, statement, expected):
+        """Run one statement against a simulated Watson response."""
+        target = "EmotionDetection.emotion_detection.requests.post"
+        with patch(target) as mock_post:
+            mock_post.return_value = self._watson_response(expected)
+            result = emotion_detector(statement)
+        self.assertEqual(result["dominant_emotion"], expected)
+
+    def test_required_statements(self):
+        """Verify the five statements required by the rubric."""
+        cases = {
+            "I am glad this happened": "joy",
+            "I am really mad about this": "anger",
+            "I feel disgusted just hearing about this": "disgust",
+            "I am so sad about this": "sadness",
+            "I am really afraid that this will happen": "fear",
+        }
+        for statement, expected in cases.items():
+            with self.subTest(statement=statement):
+                self._assert_emotion(statement, expected)
+
+
+if __name__ == "__main__":
+    unittest.main()

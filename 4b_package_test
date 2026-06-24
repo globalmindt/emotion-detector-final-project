@@ -1,0 +1,7 @@
+Command:
+python3.11 -c "from EmotionDetection import emotion_detector; print(callable(emotion_detector))"
+
+Output:
+True
+
+The public package import succeeds.
